@@ -21,7 +21,7 @@ p.h{font-size:13px;color:#999;margin:10px 14px}
 </style>
 </head>
 <body>
-<h1>ערוץ 14 שידור חי<span class="v">v1.2</span></h1>
+<h1>ערוץ 14 שידור חי<span class="v">v1.3</span></h1>
 <video id="v" controls playsinline autoplay></video>
 <div id="st">טוען…</div>
 <div>
@@ -71,6 +71,13 @@ document.getElementById('pip').onclick=function(){
  if(document.pictureInPictureEnabled){v.muted=false;lbl();v.play();v.requestPictureInPicture().catch(function(){s('חלון צף לא זמין כאן')})}
  else s('חלון צף לא נתמך בדפדפן הזה');
 };
+var wl=null;
+function hold(){if(!('wakeLock' in navigator)||document.hidden||wl)return;navigator.wakeLock.request('screen').then(function(l){wl=l;l.addEventListener('release',function(){wl=null;if(!document.hidden)setTimeout(hold,500)})}).catch(function(){wl=null})}
+hold();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)hold()});
+document.addEventListener('pointerdown',hold);
+v.addEventListener('playing',hold);
+setInterval(hold,15000);
 lbl();
 </script>
 </body>
