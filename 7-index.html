@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ערוץ 14 שידור חי</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee;text-align:center}
+h1{font-size:20px;margin:12px}
+.v{display:inline-block;background:#1e7d32;color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;margin-inline-start:6px}
+video{width:100%;max-height:60vh;background:#000}
+button,a.b{display:inline-block;margin:8px 4px;padding:12px 18px;font-size:16px;border:0;border-radius:10px;background:#2e7d32;color:#fff;text-decoration:none}
+a.b{background:#444}
+#st{font-size:14px;color:#bbb;min-height:20px;margin:6px}
+p.h{font-size:13px;color:#999;margin:10px 14px}
+</style>
+</head>
+<body>
+<h1>ערוץ 14 שידור חי<span class="v">v1.1</span></h1>
+<video id="v" controls playsinline autoplay></video>
+<div id="st">טוען…</div>
+<div>
+<button id="pip">חלון צף</button>
+<button id="mute">הפעל קול</button>
+<a class="b" href="https://www.c14.co.il/live" target="_blank" rel="noopener">האתר הרשמי</a>
+</div>
+<p class="h">לחלון צף: לחץ "חלון צף", או הפעל מסך מלא ולחץ על כפתור הבית. אם השידור לא עולה, השתמש בכפתור האתר הרשמי.</p>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<script>
+var URL_='https://r.il.cdn-redge.media/livehls/oil/ch14/live/ch14/live.livx/playlist.m3u8';
+var v=document.getElementById('v'),st=document.getElementById('st');
+v.muted=true;
+function s(t){st.textContent=t}
+function start(){
+ if(window.Hls&&Hls.isSupported()){
+  var h=new Hls({lowLatencyMode:false});
+  h.loadSource(URL_);h.attachMedia(v);
+  h.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){});s('שידור חי')});
+  h.on(Hls.Events.ERROR,function(e,d){
+   if(d.fatal){s('שגיאה, מנסה שוב…');
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){setTimeout(function(){h.startLoad()},3000)}
+    else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){h.recoverMediaError()}
+    else{h.destroy();setTimeout(start,5000)}}
+  });
+ }else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=URL_;v.play().catch(function(){});s('שידור חי')}
+ else s('הדפדפן לא תומך. השתמש באתר הרשמי.');
+}
+start();
+v.addEventListener('playing',function(){s('שידור חי')});
+document.getElementById('mute').onclick=function(){v.muted=!v.muted;this.textContent=v.muted?'הפעל קול':'השתק';v.play()};
+document.getElementById('pip').onclick=function(){
+ if(document.pictureInPictureElement){document.exitPictureInPicture();return}
+ if(document.pictureInPictureEnabled){v.requestPictureInPicture().catch(function(){s('חלון צף לא זמין כאן')})}
+ else s('חלון צף לא נתמך בדפדפן הזה');
+};
+</script>
+</body>
+</html>
